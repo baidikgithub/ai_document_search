@@ -15,6 +15,7 @@ yarn-error.log*
 pnpm-debug.log*
 *.log
 
-# Local environment
-.env.local
-.env.*.local
+# Local environment (commit only .env.example)
+.env
+.env.*
+!.env.example

@@ -1,14 +1,14 @@
-import os
 from datetime import datetime, timedelta, timezone
 from jose import jwt, JWTError
 from passlib.context import CryptContext
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
+from .config import JWT_SECRET, JWT_EXPIRE_HOURS
 from .database import get_db
 from .models import User
 
-SECRET_KEY = os.getenv("JWT_SECRET", "CHANGE_THIS_DEVELOPMENT_SECRET_BEFORE_DEPLOYMENT")
+SECRET_KEY = JWT_SECRET
 ALGORITHM = "HS256"
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/login")
@@ -21,7 +21,7 @@ def verify_password(password: str, hashed: str) -> bool:
 
 def create_token(user: User):
     payload = {"sub": str(user.id), "role": user.role,
-               "exp": datetime.now(timezone.utc) + timedelta(hours=8)}
+               "exp": datetime.now(timezone.utc) + timedelta(hours=JWT_EXPIRE_HOURS)}
     return jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
 
 def current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):

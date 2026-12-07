@@ -6,6 +6,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
+from .config import ADMIN_PASSWORD, CORS_ORIGINS
 from .database import Base, engine, get_db, SessionLocal
 from .models import User, Document
 from .security import hash_password, verify_password, create_token, current_user, admin_user
@@ -13,14 +14,15 @@ from .ingest import DATA_DIR, ingest_document, retrieve
 
 Base.metadata.create_all(bind=engine)
 app = FastAPI(title="AI Document Search API", version="1.0.0")
-app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"], allow_credentials=True,
+app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials=True,
                    allow_methods=["*"], allow_headers=["*"])
 
 def seed_admin():
+    # ADMIN_PASSWORD is only used the first time, when the admin account doesn't exist yet.
     db = SessionLocal()
     try:
         if not db.query(User).filter_by(username="admin").first():
-            db.add(User(username="admin", password_hash=hash_password(os.getenv("ADMIN_PASSWORD", "Admin123!")),
+            db.add(User(username="admin", password_hash=hash_password(ADMIN_PASSWORD),
                         role="admin"))
             db.commit()
     finally:

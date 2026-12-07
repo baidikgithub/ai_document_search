@@ -43,6 +43,35 @@ The first startup creates the SQLite database and a demo admin account:
 
 For a different admin password, set `ADMIN_PASSWORD` before starting the backend. Set a strong `JWT_SECRET` before deployment.
 
+## Configuration and secrets
+All settings come from environment variables, defined in [backend/app/config.py](backend/app/config.py). For local development, put them in `backend/.env`:
+```powershell
+cd backend
+copy .env.example .env      # macOS/Linux: cp .env.example .env
+python -c "import secrets; print(secrets.token_urlsafe(48))"   # paste the output as JWT_SECRET
+```
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `APP_ENV` | `development` | Set to `production` to refuse startup with demo secrets |
+| `JWT_SECRET` | demo value (warning logged) | Signs login tokens; changing it signs everyone out |
+| `JWT_EXPIRE_HOURS` | `8` | Login token lifetime |
+| `ADMIN_PASSWORD` | `Admin123!` | Admin password, applied only when the admin account is first created |
+| `DATABASE_URL` | `backend/app.db` (SQLite) | Database connection string |
+| `CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated allowed browser origins |
+
+Real environment variables take priority over `.env`, so CI pipelines and containers can inject their own values.
+
+**Rules for secrets**
+- `.env` is listed in `.gitignore`. Never commit it; commit only `.env.example` with placeholders.
+- In GitHub Actions, store secrets under **Settings → Secrets and variables → Actions** and pass them as environment variables:
+  ```yaml
+  env:
+    JWT_SECRET: ${{ secrets.JWT_SECRET }}
+    ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+  ```
+- If a secret is ever committed, change it immediately. Deleting the commit does not remove it from git history.
+
 ## Run frontend
 In a second terminal:
 ```bash
@@ -51,6 +80,27 @@ npm install
 npm run dev
 ```
 Open http://localhost:5173 and sign in with the demo admin credentials.
+
+## Run with Docker
+From the project root, build both service images:
+```bash
+docker build -t documind-backend ./backend
+docker build -t documind-frontend ./frontend
+docker network create documind
+docker volume create documind-data
+docker volume create documind-uploads
+```
+
+Set strong production credentials, then start the backend and frontend on the same network:
+```bash
+docker run -d --name backend --network documind -p 8000:8000 \
+  -e JWT_SECRET="<random value of at least 32 characters>" \
+  -e ADMIN_PASSWORD="<strong admin password>" \
+  -v documind-data:/data -v documind-uploads:/app/uploads \
+  documind-backend
+docker run -d --name frontend --network documind -p 4173:4173 documind-frontend
+```
+Open http://localhost:4173. The frontend proxies `/api` requests to the `backend` container. The named volumes retain the database and uploaded files when containers are replaced. Set `CORS_ORIGINS` if browser clients will call the API directly rather than through the frontend proxy.
 
 ## Tests
 From the `backend` directory with its virtual environment active:

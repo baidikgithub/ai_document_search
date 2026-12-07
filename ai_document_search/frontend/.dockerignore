@@ -1,0 +1,19 @@
+# Dependencies and build output (rebuilt inside the image)
+node_modules/
+dist/
+dist-ssr/
+.vite/
+
+# Logs
+*.log
+
+# Local environment files: would otherwise be read by the Vite build
+.env
+.env.*
+!.env.example
+
+# Docker and git files
+Dockerfile
+.dockerignore
+.gitignore
+.git/

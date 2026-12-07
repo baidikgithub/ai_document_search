@@ -1,0 +1,31 @@
+# Local virtual environment (the image builds its own)
+.venv/
+venv/
+
+# Python cache and test output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Tests are not needed in the production image
+tests/
+pytest.ini
+
+# Local data: databases and uploaded documents must never be baked into an image
+*.db
+*.db-journal
+uploads/
+data/
+
+# Secrets: pass these as environment variables at runtime
+.env
+.env.*
+!.env.example
+
+# Docker and git files
+Dockerfile
+.dockerignore
+.gitignore
+.git/
