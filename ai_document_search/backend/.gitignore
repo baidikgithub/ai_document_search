@@ -1,0 +1,22 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Test and coverage output
+.pytest_cache/
+.coverage
+htmlcov/
+
+# SQLite databases (app.db, tests/test.db)
+*.db
+*.db-journal
+
+# Uploaded user documents
+uploads/
+
+# Local environment
+.env
